@@ -1,0 +1,18 @@
+PC-000105 VERIFICATION PASSED
+manifest_artifacts: 6 (SHA-256 and byte sizes verified)
+theorem_1_max_I_rel_err: 1.276e-15
+theorem_1_asym_residual_a0.05: 3.333e-06
+theorem_1_caustic_time_example_Gyr: 0.278498193
+theorem_1_peak_kick_example_kms: 0.614415714
+theorem_1_boundary_jump_example_kms: 0.085912957
+dataset_replicas_verified: 4096
+dataset_histogram_bins_verified: 819200
+tracer_conservation_errors: 0
+E_inv_V2: 3.5714285714e-05
+p_nonzero_flyby: 0.9999996941
+shard_summary:
+  shard=0 alpha=1.75 Vrms2_obs=4515.7345+/-363.9888 Vrms2_exact=4632.4898 z=-0.321 far_over_pct=8.10% maxM_obs=1.240762e+07 maxM_exact=1.237494e+07 z_maxM=+0.061 empty_reps=421/1024 bins=[0,705]
+  shard=1 alpha=1.85 Vrms2_obs=2926.8251+/-325.9439 Vrms2_exact=2890.6664 z=+0.111 far_over_pct=7.99% maxM_obs=8.812251e+06 maxM_exact=8.949290e+06 z_maxM=-0.298 empty_reps=304/1024 bins=[0,713]
+  shard=2 alpha=1.95 Vrms2_obs=1929.9863+/-280.9554 Vrms2_exact=1798.5358 z=+0.468 far_over_pct=7.86% maxM_obs=6.585604e+06 maxM_exact=6.488270e+06 z_maxM=+0.263 empty_reps=251/1024 bins=[0,802]
+  shard=3 alpha=2.05 Vrms2_obs=1366.4149+/-234.6825 Vrms2_exact=1120.1577 z=+1.049 far_over_pct=7.72% maxM_obs=5.044054e+06 maxM_exact=4.750463e+06 z_maxM=+0.925 empty_reps=186/1024 bins=[0,766]
+tamper_tests_rejected: 12/12

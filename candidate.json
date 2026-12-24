@@ -1,0 +1,107 @@
+{
+  "schema": "pc-candidate-v1",
+  "problem_id": "PC-000105",
+  "title": "Low-mass dark matter subhalos in the Milky Way",
+  "status": "partially_resolved",
+  "contribution_type": "exact_impulse_scaling_campbell_shot_noise_theory_and_synthetic_stream_audit",
+  "arithmetic": "pure_python_stdlib_zero_external_dependencies",
+  "analytical_results": {
+    "theorem_1_peak_kick": "|dv|_max = G*m/(V*a) at z = +-a",
+    "theorem_1_caustic_time": "t_caust = V*a^2/(2*G*m*c_v) at z = 0",
+    "theorem_1_rarefaction_max": "z = +-sqrt(3)*a with dv/dz = G*m/(4*V*a^2)",
+    "theorem_1_boundary_jump": "4*G*m*h/(V*(h^2+a^2))",
+    "theorem_1_periodic_integral": "I(a,h) = (1/a)*atan(h/a) - h/(h^2+a^2)",
+    "theorem_1_asymptotic_correction": "I(a,h) = pi/(2a) - 2/h + 4*a^2/(3*h^3) + O(a^4/h^5)",
+    "theorem_2_campbell_variance": "E[(V*v_rms)^2] = (4*lambda*G^2/L)*E[M^2*I(sqrt(b^2+r_s^2), h)]",
+    "theorem_2_E_inv_V2": 3.571428571428571e-05,
+    "theorem_3_degeneracy": "v_rms^2 constrains only lambda*E[V^-2]*E[M^2*I(a,h)]; single-gap depth constrains only chi = 2*G*m*c_v*t/(V*a^2)",
+    "observational_detection_claimed": false
+  },
+  "results_audit": {
+    "files": [
+      "results_0.json.gz",
+      "results_1.json.gz",
+      "results_2.json.gz",
+      "results_3.json.gz"
+    ],
+    "replicas_verified": 4096,
+    "histogram_bins_verified": 819200,
+    "tracer_conservation_errors": 0,
+    "shards": [
+      {
+        "shard": 0,
+        "alpha": 1.75,
+        "Vrms2_obs": 4515.7345,
+        "Vrms2_se": 363.9888,
+        "Vrms2_exact": 4632.4898,
+        "z_Vrms2": -0.321,
+        "far_line_overestimate_pct": 8.1,
+        "maxM_obs": 12407620.0,
+        "maxM_exact": 12374940.0,
+        "z_maxM": 0.061,
+        "empty_bin_replicas": 421,
+        "min_bin": 0,
+        "max_bin": 705
+      },
+      {
+        "shard": 1,
+        "alpha": 1.85,
+        "Vrms2_obs": 2926.8251,
+        "Vrms2_se": 325.9439,
+        "Vrms2_exact": 2890.6664,
+        "z_Vrms2": 0.111,
+        "far_line_overestimate_pct": 7.99,
+        "maxM_obs": 8812251.0,
+        "maxM_exact": 8949290.0,
+        "z_maxM": -0.298,
+        "empty_bin_replicas": 304,
+        "min_bin": 0,
+        "max_bin": 713
+      },
+      {
+        "shard": 2,
+        "alpha": 1.95,
+        "Vrms2_obs": 1929.9863,
+        "Vrms2_se": 280.9554,
+        "Vrms2_exact": 1798.5358,
+        "z_Vrms2": 0.468,
+        "far_line_overestimate_pct": 7.86,
+        "maxM_obs": 6585604.0,
+        "maxM_exact": 6488270.0,
+        "z_maxM": 0.263,
+        "empty_bin_replicas": 251,
+        "min_bin": 0,
+        "max_bin": 802
+      },
+      {
+        "shard": 3,
+        "alpha": 2.05,
+        "Vrms2_obs": 1366.4149,
+        "Vrms2_se": 234.6825,
+        "Vrms2_exact": 1120.1577,
+        "z_Vrms2": 1.049,
+        "far_line_overestimate_pct": 7.72,
+        "maxM_obs": 5044054.0,
+        "maxM_exact": 4750463.0,
+        "z_maxM": 0.925,
+        "empty_bin_replicas": 186,
+        "min_bin": 0,
+        "max_bin": 766
+      }
+    ]
+  },
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh",
+    "check_output_sha256": "072f340aa9f6d7d19785ffce0c0be643065380dd4096df131604a669c51d0a11",
+    "byte_identical_two_runs": true,
+    "tamper_tests_rejected": 12,
+    "tamper_tests_total": 12
+  },
+  "literature_references": [
+    "https://arxiv.org/abs/astro-ph/0111196",
+    "https://arxiv.org/abs/2210.06151",
+    "https://arxiv.org/abs/2507.16932",
+    "https://arxiv.org/abs/2510.02247",
+    "https://arxiv.org/abs/2603.26196"
+  ]
+}
