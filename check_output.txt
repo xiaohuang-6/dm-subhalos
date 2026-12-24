@@ -15,4 +15,14 @@ shard_summary:
   shard=1 alpha=1.85 Vrms2_obs=2926.8251+/-325.9439 Vrms2_exact=2890.6664 z=+0.111 far_over_pct=7.99% maxM_obs=8.812251e+06 maxM_exact=8.949290e+06 z_maxM=-0.298 empty_reps=304/1024 bins=[0,713]
   shard=2 alpha=1.95 Vrms2_obs=1929.9863+/-280.9554 Vrms2_exact=1798.5358 z=+0.468 far_over_pct=7.86% maxM_obs=6.585604e+06 maxM_exact=6.488270e+06 z_maxM=+0.263 empty_reps=251/1024 bins=[0,802]
   shard=3 alpha=2.05 Vrms2_obs=1366.4149+/-234.6825 Vrms2_exact=1120.1577 z=+1.049 far_over_pct=7.72% maxM_obs=5.044054e+06 maxM_exact=4.750463e+06 z_maxM=+0.925 empty_reps=186/1024 bins=[0,766]
-tamper_tests_rejected: 12/12
+gd1_erkal2016_check: n19_nodep=8.6566e-04 (pub 8.66e-4) n19_dep3=2.8855e-04 n40_nodep=5.5079e-04 (pub 5.51e-4)
+gd1_bonaca2019: a=18.03pc dv_max=5.422kms t_caust=1.63Myr chi=304.52 f_depth=0.0033
+  gd1_run t=4.0Gyr rs_scale=1.0 vrms_5to8=0.2353kms gaps_f050=0.936 gaps_f075=2.443
+    dec=[1e+05,1e+06] n_sub=2.292e-03 N_enc=19.04 vrms=0.0255kms g50=0.295 g75=0.996
+    dec=[1e+06,1e+07] n_sub=2.886e-04 N_enc=2.40 vrms=0.0821kms g50=0.372 g75=1.145
+    dec=[1e+07,1e+08] n_sub=3.633e-05 N_enc=0.30 vrms=0.2190kms g50=0.269 g75=0.302
+    dec=[1e+08,1e+09] n_sub=4.573e-06 N_enc=0.04 vrms=0.3919kms g50=0.038 g75=0.038
+  gd1_run t=4.0Gyr rs_scale=0.3 vrms_5to8=0.3080kms gaps_f050=1.066 gaps_f075=2.540
+  gd1_run t=7.7Gyr rs_scale=1.0 vrms_5to8=0.3264kms gaps_f050=3.271 gaps_f075=7.791
+  gd1_run t=7.7Gyr rs_scale=0.3 vrms_5to8=0.4274kms gaps_f050=3.464 gaps_f075=7.934
+tamper_tests_rejected: 15/15

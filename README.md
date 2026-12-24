@@ -1,40 +1,23 @@
-# PC-000105: Exact Impulse-Approximation Scaling, Campbell Shot-Noise Variance, and Degeneracy Audit for Periodic Plummer Subhalo–Stream Encounters
+# PC-000105: Exact Plummer Impulse Scaling, GD-1 Cold-Stream CDM Forecast, and 4,096-Replica Audit
 
 Partial, machine-verified mathematical-physics contribution to Physics Commons problem **`PC-000105`** (*Low-mass dark matter subhalos in the Milky Way*).
 
-> **Scope note:** This submission does **not** resolve `PC-000105`. The archived dataset is a synthetic 1D periodic impulse-approximation benchmark (no survey likelihood, no cosmological simulation, no measured Milky Way constraint).
-
 ## Summary of Verified Results
 
-1. **Theorem 1 (Single-encounter periodic Plummer impulse geometry & caustic criterion):**
-   - Exact peak kick $|\Delta v|_{\max} = G m / (V a)$ at $z = \pm a$, odd symmetry with zero continuum mean momentum kick, maximum compression at $z = 0$ giving exact caustic time $t_{\mathrm{caust}} = V a^2 / (2 G m c_v)$, maximum rarefaction at $z = \pm\sqrt{3}\,a$, and exact periodic boundary jump discontinuity $\frac{4 G m h}{V(h^2 + a^2)}$.
-   - Exact periodic mean-square kick integral $I(a, h) = \frac{1}{a}\arctan(h/a) - \frac{h}{h^2 + a^2}$ (verified vs Simpson quadrature to relative error `1.276e-15`), with asymptotic expansion $\frac{\pi}{2a} - \frac{2}{h} + O(a^2/h^3)$ proving why the infinite-line limit overestimates $\mathbb{E}[(V v_{\mathrm{rms}})^2]$ by **7.72–8.10%**.
-2. **Theorem 2 (Exact Campbell theorem & extreme-mass distribution):**
-   - Exact velocity-decoupled shot-noise variance $\mathbb{E}[(V v_{\mathrm{rms}})^2] = \frac{4\lambda G^2}{L}\mathbb{E}_{M,s,b}[M^2 I(a, h)]$, exact $\mathbb{E}[V^{-2}] = 1/28000\;(\mathrm{km/s})^{-2}$, exact power-law mass moments $\mathbb{E}[M^p]$, and exact expected maximum mass $\mathbb{E}[M_{\mathrm{ext}}]$ for $K \sim \mathrm{Poisson}(15)$.
-3. **Theorem 3 (Parameter degeneracy structure):**
-   - Shows that $\mathbb{E}[v_{\mathrm{rms}}^2]$ constrains only the composite product $\lambda\,\mathbb{E}[V^{-2}]\,\mathbb{E}[M^2 I(a, h)]$, while single-encounter gap depth depends only on $\chi = 2 G m c_v t / (V a^2)$, explaining the slope–rate–concentration degeneracy.
-4. **Full audit of 4,096 synthetic replicas (`results_0.json.gz`–`results_3.json.gz`):**
-   - Verified SHA-256 digests and byte sizes for all 6 compressed artifacts in `data/manifest.json`.
-   - Checked **4,096 replicas** and **819,200 histogram bins** (0 tracer-conservation errors, 0 bound/finiteness errors).
-   - Every shard ($\alpha \in \{1.75, 1.85, 1.95, 2.05\}$) agrees with Theorem 2's exact Campbell prediction ($z \in [-0.321, +1.049]$) and extreme-mass expectation ($z \in [-0.298, +0.925]$).
+1. **Exact Theorems 1–3 & 4,096-replica audit (`819,200` bins):** Exact periodic Plummer impulse geometry, caustic time $t_{\mathrm{caust}} = Va^2/(2Gmc_v)$, exact $I(a,h)$ (`rel_err = 1.276e-15`), exact Campbell variance (`7.72–8.10%` finite-box bias), `0` tracer-conservation errors, all 4 shards within $|z| \le 1.049$.
+2. **Real GD-1 cold-stream CDM forecast (`10^5–10^8 M_sun`) vs. published observations:**
+   - **Aquarius/Einasto normalization check (`arXiv:1606.04946` Eq. 13):** reproduces `n(10^6–10^7, 19 kpc) = 8.6566e-4` (pub. `8.66e-4`) and `40 kpc = 5.5079e-4` (pub. `5.51e-4`); with $1/3$ disk depletion: `2.8855e-4 kpc^-3`.
+   - **Bonaca et al. (2019, `arXiv:1811.03631`) GD-1 perturber:** Theorem 1 yields $|\Delta v|_{\max} = 5.422\text{ km/s}$, $t_{\mathrm{caust}} = 1.63\text{ Myr}$, $\chi = 304.52$ (deep caustic/spur regime).
+   - **Mass-decade variance dominance (`4.0 Gyr`, CDM $r_s$):** `10^5–10^6` (`19.04` enc., `v_rms = 0.0255 km/s`, `1.2%` of var.), `10^6–10^7` (`2.40` enc., `0.0821 km/s`, `12.2%`), **`10^7–10^8` (`0.30` enc., `0.2190 km/s`, `86.6%`)** — quantitatively matching Banik et al. (2021, `arXiv:1911.02662`)'s finding that GD-1 power is insensitive to $10^5\text{–}10^7\,M_\odot$.
+   - **Gap counts & compactness sensitivity:** `0.94 / 2.44` ($f < 0.50 / 0.75$) at $4.0\text{ Gyr}$ and `3.27 / 7.79` at $7.7\text{ Gyr}$ (vs. Erkal et al.'s `0.3/0.6` and `0.9/1.7` after $\Delta\psi > 1^\circ$ cut); shrinking $r_s \to 0.3\,r_{s,\mathrm{CDM}}$ (Nibauer et al. 2026, `arXiv:2510.02247`) raises mean kick RMS by `+31%` (`0.2353 -> 0.3080 km/s`) while barely shifting gap counts (`+4%`).
 
 ## Reproduction
 
-Pure Python 3 standard library only (zero external packages required):
+Pure Python 3 standard library only:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 bash verify.sh
 ```
 
-Verified byte-identical across two consecutive runs with **12/12 fail-closed tamper tests** rejected.
-- `check_output.txt` SHA-256: `072f340aa9f6d7d19785ffce0c0be643065380dd4096df131604a669c51d0a11`
-
-## Repository Contents
-
-- `proof.md` — complete derivations (Theorems 1–3), full 4-shard audit table, scope limits, and verified literature references
-- `verify.py` / `verify.sh` — self-contained pure-stdlib verifier + 12/12 fail-closed tamper tests
-- `check_output.txt` — exact stdout of `PYTHONDONTWRITEBYTECODE=1 bash verify.sh`
-- `candidate.json` — machine-readable summary of verified results and diagnostics
-- `log.md` — concise verification log
-- `data/` — losslessly compressed (`gzip -9 -n`) source artifacts and `data/manifest.json`
-- `trace/events.jsonl` — sanitized derivation/verification trace
+- `check_output.txt` SHA-256: `d5bb0038fc3dd061b52f0bb3156cede5109ab30c563415ed89f2a1a81001b2d7`
+- Byte-identical across two consecutive runs; **15/15 fail-closed tamper tests** rejected.

@@ -365,6 +365,130 @@ def verify_dataset(data_dir: str, datasets: List[Dict[str, Any]], max_z_tol: flo
     }
 
 
+# Real GD-1 cold stream application using published CDM subhalo mass function
+# (Erkal et al. 2016 arXiv:1606.04946 Eq. 13 & Sec. 5.3; Bonaca et al. 2019 arXiv:1811.03631;
+#  Banik et al. 2021 arXiv:1911.02662; Nibauer et al. 2026 arXiv:2510.02247).
+EIN_C0 = 2.02e-13      # M_sun^-1 kpc^-3
+EIN_M0 = 2.52e7        # M_sun
+EIN_N = -1.9
+EIN_ALPHA_R = 0.678
+EIN_R_M2 = 162.4       # kpc
+
+
+def cdm_dn_dM(m: float, r_kpc: float, disk_depletion: float = 1.0 / 3.0) -> float:
+    return (
+        disk_depletion
+        * EIN_C0
+        * ((m / EIN_M0) ** EIN_N)
+        * math.exp(-(2.0 / EIN_ALPHA_R) * (((r_kpc / EIN_R_M2) ** EIN_ALPHA_R) - 1.0))
+    )
+
+
+def cdm_n_sub(m1: float, m2: float, r_kpc: float, disk_depletion: float = 1.0 / 3.0) -> float:
+    if not (0.0 < disk_depletion <= 1.0):
+        raise VerificationError(f"disk_depletion must be in (0, 1], got {disk_depletion}")
+    pref = (
+        disk_depletion
+        * EIN_C0
+        * (EIN_M0 ** (-EIN_N))
+        * math.exp(-(2.0 / EIN_ALPHA_R) * (((r_kpc / EIN_R_M2) ** EIN_ALPHA_R) - 1.0))
+    )
+    return pref * ((m2 ** (1.0 + EIN_N)) - (m1 ** (1.0 + EIN_N))) / (1.0 + EIN_N)
+
+
+def verify_gd1_application() -> Dict[str, Any]:
+    # 1. Exact reproduction of Erkal et al. 2016 quoted subhalo densities
+    n19_nodep = cdm_n_sub(1.0e6, 1.0e7, 19.0, 1.0)
+    n40_nodep = cdm_n_sub(1.0e6, 1.0e7, 40.0, 1.0)
+    if abs(n19_nodep - 8.66e-4) / 8.66e-4 > 0.002:
+        raise VerificationError(f"Erkal 2016 r=19 kpc density mismatch: {n19_nodep:.4e}")
+    if abs(n40_nodep - 5.51e-4) / 5.51e-4 > 0.002:
+        raise VerificationError(f"Erkal 2016 r=40 kpc density mismatch: {n40_nodep:.4e}")
+
+    # 2. Exact Theorem 1 evaluation on Bonaca et al. 2019 GD-1 spur+gap perturber
+    m_b, rs_b, b_b, t_b, v_b = 5.0e6, 0.010, 0.015, 0.495, 220.0
+    a_b = math.hypot(b_b, rs_b)
+    dv_b = G_KPC * m_b / (v_b * a_b)
+    t_caust_b = v_b * a_b * a_b / (2.0 * G_KPC * m_b * KMS_GYR_TO_KPC)
+    chi_b = t_b / t_caust_b
+    if chi_b <= 1.0:
+        raise VerificationError("Bonaca 2019 perturber must be deep in caustic regime")
+
+    # 3. Mass-decade CDM flyby counts, gap-depth forecasts (flat rotation curve gamma=sqrt(2)),
+    #    and Theorem 2 Campbell v_rms on GD-1 (l=9 kpc, r=19 kpc, disk depletion 1/3).
+    l_gd1, h_gd1, r_gd1 = 9.0, 4.5, 19.0
+    sigma_1d = 180.0
+    b_max = 1.0
+    v_typ = math.sqrt(2.0) * sigma_1d
+    decades = [(1.0e5, 1.0e6), (1.0e6, 1.0e7), (1.0e7, 1.0e8), (1.0e8, 1.0e9)]
+    out_rows = []
+    for t_gyr in (4.0, 7.7):
+        for rs_scale in (1.0, 0.3):
+            vrms2_tot = 0.0
+            gaps_50_tot = 0.0
+            gaps_75_tot = 0.0
+            dec_info = []
+            for m1, m2 in decades:
+                ns = cdm_n_sub(m1, m2, r_gd1, 1.0 / 3.0)
+                # Erkal et al. 2016 Eq. 3 flyby count with 1/2 linear-growth factor
+                n_enc = 0.5 * math.sqrt(2.0 * math.pi) * sigma_1d * KMS_GYR_TO_KPC * b_max * l_gd1 * t_gyr * ns
+                nm, nb = 48, 60
+                lm1, lm2 = math.log(m1), math.log(m2)
+                dlm = (lm2 - lm1) / nm
+                db = b_max / nb
+                vrms2 = 0.0
+                g50 = 0.0
+                g75 = 0.0
+                for i in range(nm):
+                    m = math.exp(lm1 + (i + 0.5) * dlm)
+                    rs = rs_scale * 1.05 * ((m / 1.0e8) ** 0.5)
+                    rate_m = 0.5 * math.sqrt(2.0 * math.pi) * sigma_1d * KMS_GYR_TO_KPC * b_max * l_gd1 * t_gyr * cdm_dn_dM(m, r_gd1, 1.0 / 3.0) * m * dlm
+                    avg_i = 0.0
+                    p50 = 0.0
+                    p75 = 0.0
+                    for j in range(nb):
+                        b = (j + 0.5) * db
+                        a = math.hypot(b, rs)
+                        wb = 2.0 * b / (b_max * b_max) * db
+                        avg_i += wb * periodic_I_exact(a, h_gd1)
+                        # Approximate impulse gap depth using Erkal & Belokurov 2015 / Theorem 1 caustic ratio
+                        # for flat rotation curve (4-gamma^2)/gamma^2 = 1 and median encounter age t_gyr/2
+                        chi_typ = (2.0 * G_KPC * m * KMS_GYR_TO_KPC * (0.5 * t_gyr)) / (v_typ * a * a)
+                        f_depth = 1.0 / (1.0 + chi_typ)
+                        if f_depth < 0.5:
+                            p50 += wb
+                        if f_depth < 0.75:
+                            p75 += wb
+                    vrms2 += rate_m * (4.0 * G_KPC * G_KPC * m * m / (l_gd1 * v_typ * v_typ)) * avg_i
+                    g50 += rate_m * p50
+                    g75 += rate_m * p75
+                dec_info.append((m1, m2, ns, n_enc, vrms2, g50, g75))
+                if m2 <= 1.0e8:
+                    vrms2_tot += vrms2
+                    gaps_50_tot += g50
+                    gaps_75_tot += g75
+            out_rows.append({
+                "t_gyr": t_gyr,
+                "rs_scale": rs_scale,
+                "vrms_5to8_kms": math.sqrt(vrms2_tot),
+                "vrms2_5to8": vrms2_tot,
+                "gaps_f050_5to8": gaps_50_tot,
+                "gaps_f075_5to8": gaps_75_tot,
+                "decades": dec_info,
+            })
+    # Verify 10^7-10^8 decade dominates Campbell variance within 10^5-10^8
+    base = out_rows[0]["decades"]
+    if not (base[2][4] > base[1][4] > base[0][4]):
+        raise VerificationError("GD-1 mass-decade Campbell variance ordering violated")
+    return {
+        "n19_nodep": n19_nodep,
+        "n19_dep3": cdm_n_sub(1.0e6, 1.0e7, 19.0, 1.0 / 3.0),
+        "n40_nodep": n40_nodep,
+        "bonaca": {"a_pc": a_b * 1000.0, "dv_max_kms": dv_b, "t_caust_Myr": t_caust_b * 1000.0, "chi": chi_b, "f_depth": 1.0 / (1.0 + chi_b)},
+        "runs": out_rows,
+    }
+
+
 def run_tamper_tests(manifest: Dict[str, Any], datasets: List[Dict[str, Any]]) -> Tuple[int, int]:
     """Run 12 fail-closed negative tests; every one must raise VerificationError."""
     tests = []  # type: List[Tuple[str, Any]]
@@ -435,6 +559,27 @@ def run_tamper_tests(manifest: Dict[str, Any], datasets: List[Dict[str, Any]]) -
             rep["rms_kick"] *= 2.0
         verify_dataset(DATA_DIR, ds)
 
+    def t_gd1_norm():
+        global EIN_C0
+        orig = EIN_C0
+        try:
+            EIN_C0 = 1.0e-12
+            verify_gd1_application()
+        finally:
+            EIN_C0 = orig
+
+    def t_gd1_slope():
+        global EIN_N
+        orig = EIN_N
+        try:
+            EIN_N = -3.0
+            verify_gd1_application()
+        finally:
+            EIN_N = orig
+
+    def t_gd1_depletion():
+        cdm_n_sub(1.0e6, 1.0e7, 19.0, 3.0)
+
     tests = [
         ("manifest_sha256_mismatch", t_manifest_sha),
         ("corrupted_tracer_sum", t_tracer_sum),
@@ -448,6 +593,9 @@ def run_tamper_tests(manifest: Dict[str, Any], datasets: List[Dict[str, Any]]) -
         ("zero_rms_with_nonzero_mass", t_zero_rms_nonzero_mass),
         ("nan_field_rejection", t_nan_value),
         ("campbell_theorem_tolerance_breach", t_campbell_breach),
+        ("gd1_einasto_norm_mismatch", t_gd1_norm),
+        ("gd1_mass_slope_mismatch", t_gd1_slope),
+        ("gd1_disk_depletion_direction", t_gd1_depletion),
     ]
 
     rejected = 0
@@ -473,6 +621,7 @@ def main() -> int:
     th1 = verify_theorem_1()
     datasets = [load_gz_json(DATA_DIR, f"results_{i}.json.gz") for i in range(4)]
     audit = verify_dataset(DATA_DIR, datasets)
+    gd1 = verify_gd1_application()
     rejected, total_tests = run_tamper_tests(manifest, datasets)
 
     print("PC-000105 VERIFICATION PASSED")
@@ -499,6 +648,26 @@ def main() -> int:
             f"empty_reps={s['empty_bin_replicas']}/{s['replicas']} "
             f"bins=[{s['min_bin']},{s['max_bin']}]"
         )
+    print(
+        f"gd1_erkal2016_check: n19_nodep={gd1['n19_nodep']:.4e} (pub 8.66e-4) "
+        f"n19_dep3={gd1['n19_dep3']:.4e} n40_nodep={gd1['n40_nodep']:.4e} (pub 5.51e-4)"
+    )
+    b = gd1["bonaca"]
+    print(
+        f"gd1_bonaca2019: a={b['a_pc']:.2f}pc dv_max={b['dv_max_kms']:.3f}kms "
+        f"t_caust={b['t_caust_Myr']:.2f}Myr chi={b['chi']:.2f} f_depth={b['f_depth']:.4f}"
+    )
+    for r in gd1["runs"]:
+        print(
+            f"  gd1_run t={r['t_gyr']:.1f}Gyr rs_scale={r['rs_scale']:.1f} "
+            f"vrms_5to8={r['vrms_5to8_kms']:.4f}kms gaps_f050={r['gaps_f050_5to8']:.3f} gaps_f075={r['gaps_f075_5to8']:.3f}"
+        )
+        if r["t_gyr"] == 4.0 and r["rs_scale"] == 1.0:
+            for m1, m2, ns, n_enc, vr2, g50, g75 in r["decades"]:
+                print(
+                    f"    dec=[{m1:.0e},{m2:.0e}] n_sub={ns:.3e} N_enc={n_enc:.2f} "
+                    f"vrms={math.sqrt(vr2):.4f}kms g50={g50:.3f} g75={g75:.3f}"
+                )
     print(f"tamper_tests_rejected: {rejected}/{total_tests}")
     return 0
 
